@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Görsel Programlama Testi</title>
+  <style>
+    :root {
+      --bg: #f6f7fb;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --primary: #2563eb;
+      --correct: #16a34a;
+      --wrong: #dc2626;
+      --border: #dbe2ea;
+      --shadow: 0 10px 30px rgba(15, 23, 42, 0.08);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Arial, Helvetica, sans-serif;
+      background: linear-gradient(180deg, #eef2ff 0%, #f8fafc 30%, var(--bg) 100%);
+      color: var(--text);
+    }
+
+    .wrap {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 24px 16px 40px;
+    }
+
+    .header {
+      background: rgba(255,255,255,0.85);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 20px;
+      box-shadow: var(--shadow);
+      margin-bottom: 18px;
+      backdrop-filter: blur(8px);
+    }
+
+    h1 {
+      margin: 0 0 8px;
+      font-size: 28px;
+    }
+
+    .sub {
+      color: var(--muted);
+      margin: 0 0 14px;
+      line-height: 1.5;
+    }
+
+    .scorebar {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 10px;
+    }
+
+    .pill {
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      padding: 10px 14px;
+      border-radius: 999px;
+      font-weight: 700;
+    }
+
+    .progress {
+      flex: 1;
+      min-width: 220px;
+      height: 12px;
+      background: #e5e7eb;
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid #d1d5db;
+    }
+
+    .bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #2563eb, #16a34a);
+      transition: width .35s ease;
+    }
+
+    .question {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      box-shadow: var(--shadow);
+      padding: 18px;
+      margin-bottom: 16px;
+    }
+
+    .qhead {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: baseline;
+      margin-bottom: 12px;
+    }
+
+    .qnum {
+      font-size: 14px;
+      color: var(--primary);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .04em;
+    }
+
+    .qtext {
+      font-size: 18px;
+      font-weight: 700;
+      margin: 4px 0 14px;
+      line-height: 1.5;
+    }
+
+    pre {
+      white-space: pre-wrap;
+      word-break: break-word;
+      background: #0f172a;
+      color: #e2e8f0;
+      padding: 14px;
+      border-radius: 14px;
+      overflow-x: auto;
+      margin: 0 0 14px;
+      font-size: 14px;
+      line-height: 1.45;
+    }
+
+    .options {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 10px;
+    }
+
+    .opt {
+      border: 1px solid #cfd8e3;
+      background: #fff;
+      border-radius: 14px;
+      padding: 12px 14px;
+      text-align: left;
+      cursor: pointer;
+      font-size: 15px;
+      line-height: 1.35;
+      transition: transform .08s ease, background .2s ease, border-color .2s ease;
+    }
+
+    .opt:hover { transform: translateY(-1px); border-color: #93c5fd; }
+    .opt:disabled { cursor: not-allowed; opacity: 1; }
+
+    .opt.correct {
+      background: #dcfce7;
+      border-color: var(--correct);
+      color: #14532d;
+      font-weight: 700;
+    }
+
+    .opt.wrong {
+      background: #fee2e2;
+      border-color: var(--wrong);
+      color: #7f1d1d;
+      font-weight: 700;
+    }
+
+    .feedback {
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: #f8fafc;
+      border: 1px dashed #cbd5e1;
+      display: none;
+      line-height: 1.55;
+    }
+
+    .feedback.show { display: block; }
+    .feedback strong { display: block; margin-bottom: 6px; }
+
+    .footer-note {
+      color: var(--muted);
+      font-size: 13px;
+      margin-top: 18px;
+      text-align: center;
+    }
+
+    .summary {
+      margin-top: 18px;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 18px;
+      box-shadow: var(--shadow);
+      display: none;
+    }
+
+    .summary.show { display: block; }
+    .summary h2 { margin: 0 0 8px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="header">
+      <h1>Görsel Programlama Vize Örnek Soruları-Arda Ayaydın</h1>
+      <p class="sub">
+        PDF’deki örneklere bakarak hazırladım.Başarılar dilerim
+      </p>
+      <div class="scorebar">
+        <div class="pill" id="scoreText">Skor: 0 / 20</div>
+        <div class="progress"><div class="bar" id="bar"></div></div>
+        <div class="pill" id="doneText">Cevaplanan: 0 / 20</div>
+      </div>
+    </div>
+
+    <div id="quiz"></div>
+
+    <div class="summary" id="summaryBox">
+      <h2>Test Bitti</h2>
+      <p id="summaryText"></p>
+    </div>
+
+    <div class="footer-note">İyi Çalışmalar Arkadaşlar</div>
+  </div>
+
+  <script>
+    const questions = [
+      {
+        q: '1) Aşağıdaki kodun temel amacı nedir?',
+        code: `for (int i = 2; i <= sayi; i++) {
+    if (sayi % i == 0) {
+        listBox1.Items.Add(i);
+    }
+}`,
+        options: [
+          'Sayının asal olup olmadığını kontrol etmek',
+          'Sayının bölenlerini listBox’a eklemek',
+          'Sayının karekökünü bulmak',
+          'Sayının rakamlarını ters çevirmek'
+        ],
+        answer: 1,
+        explanation: 'Mod alma işlemi ile sayının bölenleri kontrol ediliyor ve bölenler listBox’a ekleniyor.'
+      },
+      {
+        q: '2) 24 sayısı girildiğinde bu döngü kaç adet bölen ekler?',
+        code: `sayi = 24;
+for (int i = 2; i <= sayi; i++) {
+    if (sayi % i == 0) listBox1.Items.Add(i);
+}`,
+        options: [
+          '6',
+          '7',
+          '8',
+          '10'
+        ],
+        answer: 1,
+        explanation: '1 hariç bölenler 2, 3, 4, 6, 8, 12, 24’tür. Toplam 7 tane.'
+      },
+      {
+        q: '3) 1 sayısının da listelenmesi istenirse hangi değişiklik yapılmalıdır?',
+        code: `for (int i = 2; i <= sayi; i++)`,
+        options: [
+          'i = 0 ile başlatılmalı',
+          'i = 1 ile başlatılmalı',
+          'i < sayi olmalı',
+          'i -= 1 yapılmalı'
+        ],
+        answer: 1,
+        explanation: '1’in kontrol edilmesi için döngü 1’den başlamalıdır.'
+      },
+      {
+        q: '4) Her yeni aramada eski sonuçların üst üste yazılmaması için en uygun satır hangisidir?',
+        code: `listBox1.Items.Add(i);`,
+        options: [
+          'listBox1.Items.Clear();',
+          'listBox1.Text.Clear();',
+          'listBox1.RemoveAll();',
+          'listBox1.Delete();'
+        ],
+        answer: 0,
+        explanation: 'Yeni sonuçtan önce eski elemanları temizlemek için Items.Clear() kullanılır.'
+      },
+      {
+        q: '5) Timer kodunda sayac 5 olduğunda arka plan sarı yapılıyorsa, 10 olduğunda ne olur?',
+        code: `if (sayac == 5) this.BackColor = Color.Yellow;
+if (sayac == 10) this.BackColor = Color.Blue;`,
+        options: [
+          'Yeşil olur',
+          'Mavi olur',
+          'Kırmızı olur',
+          'Değişmez'
+        ],
+        answer: 1,
+        explanation: '10. sayımda arka plan Blue yapılmış ve sayaç sıfırlanmış.'
+      },
+      {
+        q: '6) Saat-kronometre kodunda saniye 60 olunca eksiksiz bir düzeltme hangisidir?',
+        code: `if (saniye == 60) {
+    dakika++;
+    saniye = 0;
+}`,
+        options: [
+          'dakika-- yapılmalı',
+          'saniye++ yapılmalı',
+          'dakika++ ve saniye = 0 yapılmalı',
+          'saat = 0 yapılmalı'
+        ],
+        answer: 2,
+        explanation: '60 saniye olunca dakika artar ve saniye sıfırlanır.'
+      },
+      {
+        q: '7) Dakika 60 olduğunda saat de artırılıyorsa, ekranda saati göstermek için ne yapılmalıdır?',
+        code: `if (dakika == 60) {
+    saat++;
+}`,        
+        options: [
+          'labelSaat.Text = saat.ToString();',
+          'labelDakika.Text = saat.ToString();',
+          'labelSaniye.Text = dakika.ToString();',
+          'TextBox1.Text = saat.ToString();'
+        ],
+        answer: 0,
+        explanation: 'Saat değeri güncellenirken ilgili labelın Text özelliği de yenilenmelidir.'
+      },
+      {
+        q: '8) Aşağıdaki kod hangi olay içinde yazılmıştır?',
+        code: `private void button1_Click(object sender, EventArgs e)
+{
+    label1.Text = "Artuklu Üniversitesi";
+}`,
+        options: [
+          'Form1_Load',
+          'button1_Click',
+          'textBox1_Changed',
+          'timer1_Tick'
+        ],
+        answer: 1,
+        explanation: 'Kod, butona tıklanınca çalışan button1_Click olayındadır.'
+      },
+      {
+        q: '9) TextBox içinde "Ankara" yazılıysa aşağıdaki kod ne gösterir?',
+        code: `string sehir;
+sehir = textBox1.Text;
+label1.Text = sehir;`,
+        options: [
+          'label1 boş kalır',
+          'Ankara',
+          'textBox1',
+          'Hata verir'
+        ],
+        answer: 1,
+        explanation: 'TextBox’taki metin string değişkene aktarılır ve label’a yazdırılır.'
+      },
+      {
+        q: '10) Aşağıdaki kodda kullanılan veri tipi hangisidir?',
+        code: `string sehir;
+sehir = textBox1.Text;`,
+        options: [
+          'int',
+          'double',
+          'string',
+          'char'
+        ],
+        answer: 2,
+        explanation: 'Şehir adı metinsel olduğu için string kullanılmıştır.'
+      },
+      {
+        q: '11) Aşağıdaki kodun çıktısı ne olur?',
+        code: `int sayi = 7;
+int sonuc = sayi * sayi;
+label1.Text = sonuc.ToString();`,
+        options: [
+          '14',
+          '21',
+          '49',
+          '77'
+        ],
+        answer: 2,
+        explanation: '7’nin karesi 49’dur.'
+      },
+      {
+        q: '12) Aşağıdaki işlemde sayi1=12 ve sayi2=4 ise bölüm sonucu kaç olur?',
+        code: `bolum = sayi1 / sayi2;`,
+        options: [
+          '2',
+          '3',
+          '4',
+          '48'
+        ],
+        answer: 1,
+        explanation: '12 / 4 = 3 olur.'
+      },
+      {
+        q: '13) Aşağıdaki kodun görevi nedir?',
+        code: `MessageBox.Show("Toplam : " + toplam +
+                "\nFark : " + fark +
+                "\nÇarpım : " + carpim +
+                "\nBölüm : " + bolum);`,
+        options: [
+          'Verileri listBox’a eklemek',
+          'Sonuçları ayrı satırlarda mesaj kutusunda göstermek',
+          'Sadece çarpımı ekranda göstermek',
+          'TextBox’ları temizlemek'
+        ],
+        answer: 1,
+        explanation: 'MessageBox içinde tüm işlemler satır satır gösteriliyor.'
+      },
+      {
+        q: '14) Ortalama hesabında not1=70 ve not2=51 girilirse, aşağıdaki kod ne üretir?',
+        code: `ortalama = (not1 + not2) / 2;
+listBox1.Items.Add(adsoyad + " " + ortalama);`,
+        options: [
+          '60.5',
+          '61',
+          '60',
+          '59.5'
+        ],
+        answer: 2,
+        explanation: 'İki sayı int olduğu için tam sayı bölmesi yapılır; 121 / 2 = 60 çıkar.'
+      },
+      {
+        q: '15) ComboBox’a şehir ekleyen satır hangisidir?',
+        code: `comboBoxSehir.Items.Add(textBoxSehir.Text);`,
+        options: [
+          'Şehri ComboBox listesine ekler',
+          'Şehri siler',
+          'Şehri label’a yazar',
+          'Şehri mesaj kutusunda gösterir'
+        ],
+        answer: 0,
+        explanation: 'TextBox’taki şehir adı ComboBox’ın Items koleksiyonuna eklenir.'
+      },
+      {
+        q: '16) Aşağıdaki formüle göre toplam nasıl hesaplanır?',
+        code: `kasatutar = bilet * 120 + misir * 40 + icecek * 25 + su * 15;`,
+        options: [
+          'Her ürünün miktarı ile fiyatı çarpılıp toplanır',
+          'Sadece bilet fiyatı alınır',
+          'Ürün adetleri toplanır',
+          'Tüm fiyatlar birbirine bölünür'
+        ],
+        answer: 0,
+        explanation: 'Her ürün kendi birim fiyatı ile çarpılıp kasa toplamı elde edilir.'
+      },
+      {
+        q: '17) Dergi siparişi örneğinde yüzde 20 indirim hangi aralıkta uygulanır?',
+        code: `if (Adet >= 3 && Adet <= 20) {
+    tutar = Adet * fiyat - Adet * fiyat * 0.2;
+}`,        
+        options: [
+          '1 ile 2 arasında',
+          '3 ile 20 arasında',
+          '21 ve üzeri',
+          'Sadece 20 adet için'
+        ],
+        answer: 1,
+        explanation: 'Koşulda Adet 3 ile 20 arasındaysa yüzde 20 indirim uygulanıyor.'
+      },
+      {
+        q: '18) Öğrenci otomasyonu örneğinde geçme notu hangi koşula göre belirleniyor?',
+        code: `if (sonuc > 59) {
+    durum = "Geçti";
+} else {
+    durum = "Kaldı";
+}`,        
+        options: [
+          'sonuc >= 50',
+          'sonuc > 59',
+          'sonuc == 60',
+          'sonuc < 60'
+        ],
+        answer: 1,
+        explanation: '60 ve üzeri gibi düşünebilirsin; kodda eşik 59’dan büyük olarak yazılmış.'
+      },
+      {
+        q: '19) Quiz uygulamasında doğru seçenek tıklanınca hangi işlem yapılır?',
+        code: `if (btnDogru.Text == labelControl.Text) {
+    dogru++;
+    pictureBoxTrue.Visible = true;
+    pictureBoxFalse.Visible = false;
+}`,        
+        options: [
+          'Yanlış sayısı artar ve kırmızı X çıkar',
+          'Doğru sayısı artar ve yeşil tik görünür',
+          'Sorular silinir',
+          'Program kapanır'
+        ],
+        answer: 1,
+        explanation: 'Eşleşme doğruysa doğru sayacı artar ve doğru görseli görünür.'
+      },
+      {
+        q: '20) Quiz uygulamasında sorular bittiğinde hangi mesaj mantıklıdır?',
+        code: `MessageBox.Show("Sorular Bitti... Dogru Sayısı : " + dogru +
+                " Yanlış Sayısı : " + yanlis);`,
+        options: [
+          'Skor gizlenir ve form kapanır',
+          'Doğru ve yanlış sayıları birlikte gösterilir',
+          'Sadece yanlış sayısı gösterilir',
+          'Yeni soru otomatik eklenir'
+        ],
+        answer: 1,
+        explanation: 'Son aşamada hem doğru hem yanlış sayıları kullanıcıya bildirilir.'
+      }
+    ];
+
+    const quiz = document.getElementById('quiz');
+    const scoreText = document.getElementById('scoreText');
+    const doneText = document.getElementById('doneText');
+    const bar = document.getElementById('bar');
+    const summaryBox = document.getElementById('summaryBox');
+    const summaryText = document.getElementById('summaryText');
+
+    let score = 0;
+    let answered = 0;
+
+    function updateTop() {
+      scoreText.textContent = `Skor: ${score} / ${questions.length}`;
+      doneText.textContent = `Cevaplanan: ${answered} / ${questions.length}`;
+      bar.style.width = `${(answered / questions.length) * 100}%`;
+
+      if (answered === questions.length) {
+        summaryBox.classList.add('show');
+        summaryText.textContent = `Tebrikler. ${questions.length} sorunun ${score} tanesini doğru yaptın. Yanlışlarını yeniden çözerek çok hızlı ilerleyebilirsin.`;
+      }
+    }
+
+    function render() {
+      quiz.innerHTML = '';
+      questions.forEach((item, index) => {
+        const card = document.createElement('div');
+        card.className = 'question';
+
+        const opts = item.options.map((opt, optIndex) => `
+          <button class="opt" data-q="${index}" data-o="${optIndex}">${String.fromCharCode(65 + optIndex)}) ${opt}</button>
+        `).join('');
+
+        card.innerHTML = `
+          <div class="qhead">
+            <div class="qnum">Soru ${index + 1}</div>
+            <div class="qnum">C# WinForms</div>
+          </div>
+          <div class="qtext">${item.q}</div>
+          <pre>${item.code}</pre>
+          <div class="options">${opts}</div>
+          <div class="feedback" id="fb-${index}"></div>
+        `;
+        quiz.appendChild(card);
+      });
+
+      document.querySelectorAll('.opt').forEach(btn => {
+        btn.addEventListener('click', handleAnswer);
+      });
+    }
+
+    function handleAnswer(e) {
+      const btn = e.currentTarget;
+      const qIndex = Number(btn.dataset.q);
+      const oIndex = Number(btn.dataset.o);
+      const item = questions[qIndex];
+      const card = btn.closest('.question');
+      const feedback = document.getElementById(`fb-${qIndex}`);
+      const buttons = card.querySelectorAll('.opt');
+
+      if (card.dataset.answered === '1') return;
+      card.dataset.answered = '1';
+      answered++;
+
+      buttons.forEach(b => b.disabled = true);
+
+      const correctButton = card.querySelector(`.opt[data-o="${item.answer}"]`);
+      correctButton.classList.add('correct');
+
+      if (oIndex === item.answer) {
+        btn.classList.add('correct');
+        score++;
+        feedback.innerHTML = `<strong>Doğru</strong>${item.explanation}`;
+      } else {
+        btn.classList.add('wrong');
+        feedback.innerHTML = `<strong>Yanlış</strong>Doğru cevap: ${String.fromCharCode(65 + item.answer)}) ${item.options[item.answer]}<br>${item.explanation}`;
+      }
+
+      feedback.classList.add('show');
+      updateTop();
+    }
+
+    render();
+    updateTop();
+  </script>
+</body>
+</html>
